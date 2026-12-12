@@ -20,6 +20,10 @@ each host as root and mirrors its `/` into `<backup dir>/<host>`, leaving out
 everything in `rsync_excludes.txt`, which lives next to the script. It exits
 with the number of hosts that failed.
 
+It's mostly run on our Synology, but works on any Linux host with bash 4.4 or
+newer and rsync 3; set `RSYNC_BACKUP_DIR` to back up somewhere other than the
+NAS. The hosts being backed up need rsync installed too.
+
 The settings at the top of the script can also be set from the environment:
 
 | Variable                    | Default                        | What it's for                                  |
@@ -41,7 +45,10 @@ The tests swap `ssh` and `rsync` for the stand-ins in `test/mocks`, so they
 never touch a real host. The `real rsync:` tests run the real rsync against a
 fake root filesystem to check `rsync_excludes.txt`. They need rsync 3 or newer,
 so on a Mac they're skipped unless Homebrew's rsync comes before macOS's
-openrsync in your `PATH`.
+openrsync in your `PATH`. The tests run the script with `/bin/bash`, which on a
+Mac is 3.2; `TEST_BASH=/opt/homebrew/bin/bash bats test/` uses Homebrew's bash
+instead.
 
 GitHub Actions runs ShellCheck and the tests on every push to master and on
-pull requests.
+pull requests: on Ubuntu with its current bash, and on AlmaLinux 8 with bash
+4.4, the same version as our Synology.

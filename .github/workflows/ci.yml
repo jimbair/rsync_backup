@@ -29,6 +29,7 @@ jobs:
         run: shellcheck rsync_backup.sh test/*.bats test/test_helper.bash test/mocks/*
 
   test:
+    name: test (Ubuntu)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -48,3 +49,28 @@ jobs:
           rsync --version | head -n 1
       - name: Run tests
         run: bats test/
+
+  # Our Synology runs bash 4.4, the oldest bash we support, and so does
+  # AlmaLinux 8. Its /bin/bash runs the script, the mocks and bats itself.
+  test-bash-4-4:
+    name: test (AlmaLinux 8, bash 4.4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BATS_VERSION: v1.14.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Get bats
+        run: git clone --quiet --depth 1 --branch "${BATS_VERSION}" https://github.com/bats-core/bats-core.git "${RUNNER_TEMP}/bats-core"
+      - name: Run tests
+        run: |
+          docker run --rm -e CI -w /repo \
+            -v "${PWD}:/repo:ro" -v "${RUNNER_TEMP}/bats-core:/opt/bats:ro" \
+            almalinux:8 bash -euc '
+              dnf install -y -q rsync
+              bash --version | head -n 1
+              rsync --version | head -n 1
+              /opt/bats/bin/bats test/
+            '
