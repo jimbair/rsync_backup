@@ -48,6 +48,13 @@ in_list() {
   return 1
 }
 
+# Lists the hosts in our SSH config: the first name on each Host line.
+# ssh_config keywords aren't case sensitive, so Host, host and HOST all count.
+# Patterns like 'Host *' or 'Host !foo' aren't hosts, so those are skipped.
+list_hosts() {
+  awk 'tolower($1) == "host" && $2 !~ /[*?!]/ && !seen[$2]++ { print $2 }' ~/.ssh/config
+}
+
 # Does the actual backup work
 # Expects the server we can login to
 # using ssh as root as the only argument
@@ -124,7 +131,7 @@ if [[ -n "$1" ]]; then
   fetchLatest $1
 # Otherwise, back them all up
 else
-  for host in $(awk '$1=="host" {print $2}' ~/.ssh/config); do
+  for host in $(list_hosts); do
     fetchLatest ${host}
   done
 fi
