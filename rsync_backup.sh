@@ -22,6 +22,11 @@ failed_services=''
 # Backups go here
 backupdir='/volume1/jim/Backups/servers'
 
+# Our excludes live next to this script, so it can be run from anywhere.
+# If they aren't there, look in the current directory like we used to.
+excludes="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/rsync_excludes.txt"
+[[ -s "${excludes}" ]] || excludes="${PWD}/rsync_excludes.txt"
+
 # Do some basic validation
 if [[ ! -d "${backupdir}" ]]; then
   echo "ERROR: Backup destination is missing"
@@ -33,7 +38,7 @@ elif [[ $# -gt 1 ]]; then
 elif [[ ! -s ~/.ssh/config ]]; then
   echo "ERROR: SSH config is missing."
   exit 1
-elif [[ ! -s 'rsync_excludes.txt' ]]; then
+elif [[ ! -s "${excludes}" ]]; then
   echo "ERROR: rsync_excludes.txt is missing."
   exit 1
 fi
@@ -113,7 +118,7 @@ fetchLatest() {
 
   # All of this shellcode just to run rsync?
   echo "[$(date)] Running backup for ${host}"
-  rsync -ave ssh --no-perms --no-owner --no-group --delete-excluded --exclude-from 'rsync_excludes.txt' ${host}:/ ${dest}
+  rsync -ave ssh --no-perms --no-owner --no-group --delete-excluded --exclude-from "${excludes}" ${host}:/ ${dest}
   ec=$?
   
   echo -e "[$(date)] Backup for ${host} exit code: ${ec}"
