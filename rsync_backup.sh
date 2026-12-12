@@ -10,17 +10,17 @@
 # Jim Bair
 
 # For laptops, desktops; anything that's not up all the time
-intermittent='desk lenovo xps'
+intermittent="${RSYNC_BACKUP_INTERMITTENT-desk lenovo xps}"
 
 # Hosts in the SSH config we never back up, like server names that break bash
-skip='let'
+skip="${RSYNC_BACKUP_SKIP-let}"
 
 # Catch failures from servers that should be up all the time
 failures=0
 failed_services=''
 
 # Backups go here
-backupdir='/volume1/jim/Backups/servers'
+backupdir="${RSYNC_BACKUP_DIR:-/volume1/jim/Backups/servers}"
 
 # Our excludes live next to this script, so it can be run from anywhere.
 # If they aren't there, look in the current directory like we used to.
