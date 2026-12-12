@@ -1,7 +1,47 @@
 # rsync_backup
+
+[![CI](https://github.com/jimbair/rsync_backup/actions/workflows/ci.yml/badge.svg)](https://github.com/jimbair/rsync_backup/actions/workflows/ci.yml)
+
 A shell script to backup linux systems via rsync onto our Synology
 
 Nothing wild; it started with excludes from the Arch Wiki and I added a few
 that met my needs. This script dynamically reads the SSH config and runs rsync
 across all hosts it finds. Also, you can pass it the name of a specific server
 for a single rsync backup run if troubleshooting your excludes.
+
+## Usage
+
+    ./rsync_backup.sh          # back up every host in ~/.ssh/config
+    ./rsync_backup.sh SERVER   # back up just that one
+
+Each `Host` line in `~/.ssh/config` is a host to back up, by the first name on
+the line; wildcard patterns like `Host *` are left out. The script logs in to
+each host as root and mirrors its `/` into `<backup dir>/<host>`, leaving out
+everything in `rsync_excludes.txt`, which lives next to the script. It exits
+with the number of hosts that failed.
+
+The settings at the top of the script can also be set from the environment:
+
+| Variable                    | Default                        | What it's for                                  |
+| --------------------------- | ------------------------------ | ---------------------------------------------- |
+| `RSYNC_BACKUP_DIR`          | `/volume1/jim/Backups/servers` | Where the backups go                           |
+| `RSYNC_BACKUP_INTERMITTENT` | `desk lenovo xps`              | Hosts that aren't always up, so offline is OK  |
+| `RSYNC_BACKUP_SKIP`         | `let`                          | Hosts in the SSH config to never back up       |
+
+## Tests
+
+[ShellCheck](https://www.shellcheck.net/) lints the scripts, and the tests use
+[bats](https://github.com/bats-core/bats-core). On a Mac, run
+`brew install shellcheck bats-core`, then from the repo:
+
+    shellcheck rsync_backup.sh test/*.bats test/test_helper.bash test/mocks/*
+    bats test/
+
+The tests swap `ssh` and `rsync` for the stand-ins in `test/mocks`, so they
+never touch a real host. The `real rsync:` tests run the real rsync against a
+fake root filesystem to check `rsync_excludes.txt`. They need rsync 3 or newer,
+so on a Mac they're skipped unless Homebrew's rsync comes before macOS's
+openrsync in your `PATH`.
+
+GitHub Actions runs ShellCheck and the tests on every push to master and on
+pull requests.
