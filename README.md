@@ -49,6 +49,6 @@ openrsync in your `PATH`. The tests run the script with `/bin/bash`, which on a
 Mac is 3.2; `TEST_BASH=/opt/homebrew/bin/bash bats test/` uses Homebrew's bash
 instead.
 
-GitHub Actions runs ShellCheck and the tests on every push to master and on
+GitHub Actions runs ShellCheck and the tests on every push to main and on
 pull requests: on Ubuntu with its current bash, and on AlmaLinux 8 with bash
 4.4, the same version as our Synology.
