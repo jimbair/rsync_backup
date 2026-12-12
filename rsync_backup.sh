@@ -35,6 +35,16 @@ elif [[ ! -s 'rsync_excludes.txt' ]]; then
   exit 1
 fi
 
+# Is the name ($1) in the space separated list ($2)?
+# Only whole names count: 'xp' is not in 'desk lenovo xps'
+in_list() {
+  local name
+  for name in $2; do
+    [[ "${name}" == "$1" ]] && return 0
+  done
+  return 1
+}
+
 # Does the actual backup work
 # Expects the server we can login to
 # using ssh as root as the only argument
@@ -55,7 +65,10 @@ fetchLatest() {
 
   # If SSH fails but it's in our intermittent group, then move along
   if [ ${ec} -eq 255 ]; then
-    grep -q ${host} <<< ${intermittent} && return 0
+    if in_list "${host}" "${intermittent}"; then
+      echo "[$(date)] INFO: unable to login to ${host}, but it's intermittent; skipping it"
+      return 0
+    fi
     # If we are still here then we are not in the excludes
     echo "[$(date)] ERROR: unable to login to ${host}"
     failures=$((failures+1))
