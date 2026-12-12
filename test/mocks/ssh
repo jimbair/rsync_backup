@@ -1,0 +1,35 @@
+#!/bin/bash
+# A stand-in for ssh in the tests. Hosts are set up with mock_host (see
+# test_helper.bash), which writes $MOCK_DIR/hosts/<host> as:
+#   <ssh exit code> <remote user> <rsync exit code>
+# Hosts without a file act like they're offline. When $MOCK_ROOT is set, the
+# remote end of an rsync runs here instead, serving $MOCK_ROOT as the host's /.
+
+# Skip over ssh's own options to find the host
+while [[ "$1" == -* ]]; do
+  case "$1" in
+    -[BbcDEeFIiJLlmOopQRSWw]) shift 2 ;;
+    *) shift ;;
+  esac
+done
+host="$1"
+shift
+echo "${host} $*" >> "${MOCK_DIR}/ssh.log"
+
+if [[ ! -f "${MOCK_DIR}/hosts/${host}" ]]; then
+  echo "ssh: Could not resolve hostname ${host}: Name or service not known" >&2
+  exit 255
+fi
+read -r ssh_exit user _ < "${MOCK_DIR}/hosts/${host}"
+
+# rsync runs "ssh <host> rsync --server ... /" so point that last path at
+# our fake root filesystem
+if [[ "$1" == 'rsync' && -n "${MOCK_ROOT}" ]]; then
+  args=("$@")
+  last=$(( ${#args[@]} - 1 ))
+  args[last]="${MOCK_ROOT}${args[last]}"
+  exec "${args[@]}"
+fi
+
+[[ "${ssh_exit}" -eq 0 ]] && echo "${user}"
+exit "${ssh_exit}"

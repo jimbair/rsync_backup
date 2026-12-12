@@ -1,0 +1,17 @@
+#!/bin/bash
+# A stand-in for rsync in the tests: it records how it was called and which
+# host it backed up, then exits with that host's rsync exit code from
+# $MOCK_DIR/hosts/<host> (see mock_host in test_helper.bash).
+
+echo "rsync $*" >> "${MOCK_DIR}/rsync.log"
+
+for arg in "$@"; do
+  [[ "${arg}" == *:/ ]] && host="${arg%:/}"
+done
+echo "${host}" >> "${MOCK_DIR}/backed_up"
+
+rsync_exit=0
+if [[ -f "${MOCK_DIR}/hosts/${host}" ]]; then
+  read -r _ _ rsync_exit < "${MOCK_DIR}/hosts/${host}"
+fi
+exit "${rsync_exit}"
