@@ -12,6 +12,9 @@
 # For laptops, desktops; anything that's not up all the time
 intermittent='desk lenovo xps'
 
+# Hosts in the SSH config we never back up, like server names that break bash
+skip='let'
+
 # Catch failures from servers that should be up all the time
 failures=0
 failed_services=''
@@ -52,8 +55,11 @@ fetchLatest() {
 
   host="$1"
 
-  # For server names that break bash
-  [[ "${host}" == 'let' ]] && continue
+  # For server names that break bash, or that we never back up
+  if in_list "${host}" "${skip}"; then
+    echo "[$(date)] INFO: Skipping ${host}; it's in the skip list"
+    return 0
+  fi
 
   echo "[$(date)] INFO: Attempting backup of $1"
 
