@@ -1,6 +1,6 @@
 # rsync_backup
 
-[![ShellCheck](https://github.com/jimbair/rsync_backup/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/jimbair/rsync_backup/actions/workflows/shellcheck.yml) [![Tests](https://github.com/jimbair/rsync_backup/actions/workflows/tests.yml/badge.svg)](https://github.com/jimbair/rsync_backup/actions/workflows/tests.yml)
+[![ShellCheck](https://github.com/jimbair/rsync_backup/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/jimbair/rsync_backup/actions/workflows/shellcheck.yml) [![Tests](https://github.com/jimbair/rsync_backup/actions/workflows/tests.yml/badge.svg)](https://github.com/jimbair/rsync_backup/actions/workflows/tests.yml) [![Dependabot Updates](https://github.com/jimbair/rsync_backup/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/jimbair/rsync_backup/actions/workflows/dependabot/dependabot-updates)
 
 A shell script to backup linux systems via rsync onto our Synology
 
