@@ -1,0 +1,16 @@
+# Every week, Dependabot checks for new versions of the actions in
+# .github/workflows and bumps them together in one pull request. It can't
+# see other version pins in CI, such as SHELLCHECK_VERSION, BATS_VERSION
+# and the AlmaLinux 8 image, so it won't flag new releases of those.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    # Start commit subjects with "ci:", in conventional-commit style.
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
